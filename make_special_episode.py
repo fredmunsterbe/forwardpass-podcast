@@ -33,6 +33,10 @@ Behaviour per manifest (idempotent — safe to re-run):
   * episode exists as a draft and status == "published" -> publish it (no re-render).
   * episode exists and FORCE=1 (or "force": true in the manifest) -> re-render and replace its audio.
   * otherwise                                            -> nothing to do.
+Optional manifest keys (added 2026-12-17 for the season finale):
+  "skip_if_missing": true                -> if the script is not on Drive yet, skip quietly (no failure).
+  "publish_when_drive_file": "<name>"    -> treat status as "published" once a file with that exact
+                                            name exists on Drive (a release flag written by the newsroom).
 
 Env (GitHub Actions secrets/vars, shared with the daily/weekly):
   OPENAI_API_KEY, TRANSISTOR_API_KEY, TRANSISTOR_SHOW_ID, GOOGLE_SA_JSON
@@ -99,6 +103,14 @@ def fetch_script(drive, name):
             return buf.getvalue().decode("utf-8")
     sys.exit(f"Script '{name}' not found on Drive (podcast-specials or Weekly AI Journal). "
              f"Is the folder shared (Viewer) with the service account?")
+
+def drive_has(drive, name):
+    """True if a file with this exact name exists (not trashed) in podcast-specials or Weekly AI Journal."""
+    for folder in (SPECIAL_FOLDER_ID, WEEKLY_FOLDER_ID):
+        q = f"'{folder}' in parents and trashed=false and name='{name}'"
+        if drive.files().list(q=q, pageSize=1, fields="files(id)").execute().get("files"):
+            return True
+    return False
 
 # ---------- script parsing ----------
 def parse_script(text):
@@ -308,6 +320,13 @@ def publish(eid, tries=12, wait=30):
 def run(manifest_path, drive):
     m = json.load(open(manifest_path))
     title, want = m["title"], (m.get("status") or "draft").lower()
+    gate = m.get("publish_when_drive_file")   # optional: publish only once this file appears on Drive
+    if gate and want != "published":
+        if drive_has(drive, gate):
+            want = "published"
+            print(f"Release flag '{gate}' found on Drive -> publishing.")
+        else:
+            print(f"Release flag '{gate}' not on Drive yet -> stays a draft.")
     print(f"\n=== {m.get('slug', manifest_path)} — wanted status: {want}")
     ep = find_episode(title)
     force = FORCE or bool(m.get("force"))   # per-manifest one-shot re-render (remove the flag after the run starts)
@@ -318,6 +337,9 @@ def run(manifest_path, drive):
             publish(ep["id"])
         else:
             print("Nothing to do.")
+        return
+    if m.get("skip_if_missing") and not drive_has(drive, m["script_file"]):
+        print(f"Script '{m['script_file']}' not on Drive yet; skipping this manifest (skip_if_missing).")
         return
     raw = fetch_script(drive, m["script_file"])
     _, summary, chapters = parse_script(raw)

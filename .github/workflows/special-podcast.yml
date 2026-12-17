@@ -11,6 +11,12 @@ on:
   push:
     branches: [main]
     paths: ["specials/**"]
+  # Season finale 2026 (added 2026-12-17): render the New Year Special as a DRAFT on 30 Dec once its
+  # script lands on Drive, then publish it on the morning of 31 Dec once the newsroom writes the
+  # release flag (see specials/2026-12-new-year-special.json). Safe to leave: every run is idempotent.
+  schedule:
+    - cron: "20 14-21 30 12 *"      # 30 Dec, 15:20-22:20 Brussels: render the draft
+    - cron: "5,25,45 5-9 31 12 *"   # 31 Dec, 06:05-10:45 Brussels: publish when the flag is on Drive
   workflow_dispatch:
     inputs:
       manifest:

@@ -401,6 +401,21 @@ request) and the text is never altered.
 | `2026-11-ntt-rd-forum-part3-world` | `2026-11-20-special-ntt-rd-forum-part3-world_special.txt` | ~2,440 words, ~16 min, 11 chapters (guided tour, Part III, not verbatim) | draft 2026-11-20 |
 | `2026-11-knowledge-creation-seci-ba` | `2026-11-25-special-knowledge-creation-seci-ba_special.txt` | ~6,850 words, ~46 min, 19 chapters (original guided tour of the "Knowledge Is Made, Not Stored: SECI, Ba and Leadership" special extended edition, not verbatim) | published 2026-11-25 |
 | `2026-11-electrons-to-tokens` | `2026-11-30-special-electrons-to-tokens_special.txt` | ~2,730 words, ~18 min, 12 chapters (original guided briefing on grid-hosted AI factories, not verbatim) | published 2026-11-30 |
+| `2026-12-checkpoint-saved` | `2026-12-17-special-checkpoint-saved_special.txt` | ~670 words, ~5 min, 4 chapters (original announcement: the show pauses on 31 Dec 2026) | draft 2026-12-17 |
+| `2026-12-new-year-special` | `2026-12-31-special-new-year-special_special.txt` (written by the 30 Dec build task) | season finale; rendered as a draft on 30 Dec (scheduled), published on 31 Dec once `2026-12-31-new-year-special.GO.txt` is on Drive | scheduled |
+
+### 15.3b Release flags and the season pause (added 2026-12-17)
+A manifest may carry `"skip_if_missing": true` (no failure while its script is not on Drive yet) and
+`"publish_when_drive_file": "<name>"` (published as soon as a file with that exact name exists on Drive).
+The New Year Special uses both, with two scheduled windows in `special-podcast.yml` (30 Dec: draft;
+31 Dec morning: publish when the newsroom's send task writes the flag). If PROSPERO replies HOLD to the
+preview, no flag is written and the episode stays a draft.
+
+**Season pause (from 1 January 2027).** The Forward Pass is on hold; the Claude tasks that write the
+daily, lesson and weekly scripts are paused, so the daily/lesson/weekly workflows simply find nothing new
+and skip. Nothing in this repo was deleted. Note: GitHub turns off scheduled workflows after 60 days
+without repository activity — on restart, re-enable each workflow in the Actions tab ("Enable workflow").
+See RESTART.md in the Drive playbooks folder.
 
 ### 15.4 Cost
 ~63 min of two-voice TTS ≈ **$1–2** per render (`gpt-4o-mini-tts`); no script-model cost.
